@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Nexus — Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+.serif { font-family: 'Instrument Serif', serif; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 99px; }
+
+/* Auth bg */
+.auth-bg { background: linear-gradient(135deg, #eef2ff 0%, #fafafa 50%, #f0fdf4 100%); }
+
+/* Main bg */
+.main-bg { background-color: #f8fafc; background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 24px 24px; }
+
+/* Nav */
+.nav-item { transition: all 0.15s ease; }
+.nav-item:hover { background: #f8fafc; }
+.nav-item.active { background: #eff6ff !important; color: #2563eb !important; font-weight: 700 !important; }
+
+/* Cards */
+.startup-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.startup-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+
+/* Section anim */
+.section-view { animation: fadeIn 0.18s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+/* Ping */
+@keyframes ping { 75%,100%{ transform:scale(2); opacity:0; } }
+.ping { animation: ping 1.5s cubic-bezier(0,0,.2,1) infinite; }
+
+/* Tags */
+.tag-fintech  { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.tag-cleantech{ background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+.tag-healthtech{background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; }
+.tag-agtech   { background:#fefce8; color:#a16207; border:1px solid #fde68a; }
+
+/* Badges */
+.badge-diligence { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.badge-term      { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+.badge-negotiation{ background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+.badge-signed    { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+.badge-draft     { background:#f8fafc; color:#64748b; border:1px solid #e2e8f0; }
+.badge-review    { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+
+/* Stat accent */
+.stat-card { position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; }
+.stat-blue::before  { background:linear-gradient(90deg,#2563eb,#60a5fa); }
+.stat-purple::before{ background:linear-gradient(90deg,#7c3aed,#c084fc); }
+.stat-green::before { background:linear-gradient(90deg,#059669,#34d399); }
+.stat-amber::before { background:linear-gradient(90deg,#d97706,#fbbf24); }
+
+/* Bubbles */
+.bubble-in  { background:#fff; border:1px solid #e2e8f0; color:#374151; }
+.bubble-out { background:#2563eb; color:#fff; }
+
+/* Calendar */
+.cal-day { min-height: 80px; cursor: pointer; transition: background 0.1s; }
+.cal-day:hover { background: #f0f7ff; }
+.cal-day.today { background: #eff6ff; }
+.cal-day.has-slot { border-left: 3px solid #2563eb; }
+.cal-day.other-month { opacity: 0.4; }
+.time-slot { transition: all 0.15s; cursor: pointer; }
+.time-slot:hover { transform: translateX(2px); }
+
+/* Video call */
+.video-screen { background: linear-gradient(145deg, #0f172a, #1e293b); }
+.call-btn { transition: all 0.15s ease; }
+.call-btn:hover { transform: scale(1.08); }
+.call-pulse { animation: callpulse 2s infinite; }
+@keyframes callpulse { 0%,100%{ box-shadow:0 0 0 0 rgba(239,68,68,0.4); } 50%{ box-shadow:0 0 0 12px rgba(239,68,68,0); } }
+
+/* Signature pad */
+#sig-canvas { cursor: crosshair; touch-action: none; }
+
+/* Password strength */
+.strength-bar { height: 4px; border-radius: 99px; transition: width 0.3s ease, background 0.3s ease; }
+
+/* OTP input */
+.otp-input { width: 48px; height: 56px; text-align: center; font-size: 1.5rem; font-weight: 800; border: 2px solid #e2e8f0; border-radius: 14px; outline: none; transition: border-color 0.15s; }
+.otp-input:focus { border-color: #2563eb; background: #eff6ff; }
+
+/* Payment card */
+.pay-card { background: linear-gradient(135deg, #1e40af, #3b82f6, #0ea5e9); }
+.pay-card-dark { background: linear-gradient(135deg, #0f172a, #1e293b, #334155); }
+
+/* Transaction row */
+.tx-row { transition: background 0.1s; }
+.tx-row:hover { background: #f8fafc; }
+
+/* Responsive sidebar collapse */
+@media (max-width: 768px) {
+  #sidebar { width: 0; overflow: hidden; padding: 0; }
+  #sidebar.open { width: 14rem; padding: 1rem 0.75rem; }
+}
+
+/* Toast */
+.toast { position:fixed; bottom:24px; right:24px; z-index:9999; animation: toastIn 0.3s ease; }
+@keyframes toastIn { from{ opacity:0; transform:translateY(20px); } to{ opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex flex-col overflow-hidden">
+
+<!-- ═══════════════════════════════════════════
+     SIGN IN  + 2FA
+═══════════════════════════════════════════ -->
+<div id="view-signin" class="auth-bg min-h-screen flex items-center justify-center px-4">
+  <!-- Step 1: Credentials -->
+  <div id="step-credentials" class="max-w-md w-full">
+    <div class="text-center mb-7">
+      <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-blue-200">
+        <i data-lucide="briefcase" class="w-7 h-7"></i>
+      </div>
+      <h1 class="text-2xl font-extrabold text-gray-900">Business <span class="text-blue-600">Nexus</span></h1>
+      <p class="text-sm text-gray-500 mt-1">Connect investors with exceptional founders</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-7 space-y-4">
+      <!-- Role toggle -->
+      <div>
+        <label class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest block mb-2">I am a</label>
+        <div class="grid grid-cols-2 gap-2 bg-gray-50 p-1 rounded-xl border border-gray-100">
+          <button id="role-entrepreneur" onclick="selectRole('entrepreneur')"
+            class="role-btn py-2.5 text-sm font-semibold rounded-lg bg-white border border-blue-200 text-blue-700 shadow-sm flex items-center justify-center gap-2">
+            <i data-lucide="user" class="w-4 h-4"></i> Entrepreneur
+          </button>
+          <button id="role-investor" onclick="selectRole('investor')"
+            class="role-btn py-2.5 text-sm font-medium rounded-lg text-gray-500 flex items-center justify-center gap-2">
+            <i data-lucide="trending-up" class="w-4 h-4"></i> Investor
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-gray-500 block mb-1.5">Email</label>
+        <div class="relative">
+          <i data-lucide="mail" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="email" id="login-email" value="michael@vcinnovate.com"
+            class="w-full border border-gray-200 bg-gray-50 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-blue-400 focus:bg-white transition-colors">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-gray-500 block mb-1.5">Password</label>
+        <div class="relative">
+          <i data-lucide="lock" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="password" id="login-pass" value="SecurePass123!"
+            oninput="checkPasswordStrength(this.value)"
+            class="w-full border border-gray-200 bg-gray-50 rounded-xl pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-blue-400 focus:bg-white transition-colors">
+          <button onclick="togglePassVis('login-pass',this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <!-- Password strength meter -->
+        <div id="strength-wrap" class="mt-2 hidden">
+          <div class="flex gap-1 mb-1">
+            <div class="strength-bar flex-1 bg-gray-200" id="sb1"></div>
+            <div class="strength-bar flex-1 bg-gray-200" id="sb2"></div>
+            <div class="strength-bar flex-1 bg-gray-200" id="sb3"></div>
+            <div class="strength-bar flex-1 bg-gray-200" id="sb4"></div>
+          </div>
+          <p id="strength-label" class="text-[10px] text-gray-400 font-semibold"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <label class="flex items-center gap-2 text-gray-500 cursor-pointer">
+          <input type="checkbox" checked class="w-3.5 h-3.5 rounded border-gray-300 accent-blue-600"> Remember me
+        </label>
+        <a href="#" class="text-blue-600 font-semibold hover:underline">Forgot password?</a>
+      </div>
+      <button onclick="goToOTP()"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 rounded-xl shadow-md shadow-blue-200 flex items-center justify-center gap-2 transition-all">
+        Continue <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-3"><div class="flex-1 border-t border-gray-100"></div><span class="text-xs text-gray-400">Quick Demo</span><div class="flex-1 border-t border-gray-100"></div></div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="handleLogin('investor')" class="p-3 border border-gray-200 rounded-xl text-xs font-semibold hover:bg-gray-50 transition-all flex flex-col items-center gap-1.5 text-gray-600">
+          <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i></div>Investor Demo
+        </button>
+        <button onclick="handleLogin('entrepreneur')" class="p-3 border border-gray-200 rounded-xl text-xs font-semibold hover:bg-gray-50 transition-all flex flex-col items-center gap-1.5 text-gray-600">
+          <div class="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center"><i data-lucide="rocket" class="w-4 h-4 text-emerald-600"></i></div>Entrepreneur Demo
+        </button>
+      </div>
+      <p class="text-center text-xs text-gray-400">No account? <a href="#" class="text-blue-600 font-bold hover:underline">Sign up free</a></p>
+    </div>
+  </div>
+
+  <!-- Step 2: 2FA OTP -->
+  <div id="step-otp" class="max-w-sm w-full hidden">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center space-y-5">
+      <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto">
+        <i data-lucide="shield-check" class="w-8 h-8 text-blue-600"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-gray-900">Two-Factor Auth</h2>
+        <p class="text-sm text-gray-500 mt-1">Enter the 6-digit code sent to<br><strong class="text-gray-800">m***@vcinnovate.com</strong></p>
+      </div>
+      <div class="flex gap-2 justify-center" id="otp-inputs">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,0)" onkeydown="otpBack(event,0)">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,1)" onkeydown="otpBack(event,1)">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,2)" onkeydown="otpBack(event,2)">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,3)" onkeydown="otpBack(event,3)">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,4)" onkeydown="otpBack(event,4)">
+        <input class="otp-input" maxlength="1" oninput="otpNav(this,5)" onkeydown="otpBack(event,5)">
+      </div>
+      <p id="otp-hint" class="text-xs text-gray-400">Demo: enter any 6 digits</p>
+      <button onclick="verifyOTP()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-blue-200">
+        Verify & Sign In
+      </button>
+      <button onclick="document.getElementById('step-otp').classList.add('hidden');document.getElementById('step-credentials').classList.remove('hidden');"
+        class="text-xs text-gray-400 hover:text-gray-600 font-medium">← Back</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     DASHBOARD LAYOUT
+═══════════════════════════════════════════ -->
+<div id="view-dashboard-layout" class="hidden flex-1 flex flex-col overflow-hidden">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-gray-100 px-5 flex items-center justify-between z-20 shrink-0 h-14">
+    <div class="flex items-center gap-2.5">
+      <button id="menu-toggle" onclick="toggleSidebar()" class="md:hidden w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 rounded-lg">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-sm">
+        <i data-lucide="briefcase" class="w-4 h-4"></i>
+      </div>
+      <span class="text-base font-extrabold text-gray-900">Business <span class="text-blue-600">Nexus</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-1 text-sm">
+      <button onclick="switchSection('discover')" class="header-nav-btn px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-50 flex items-center gap-1.5 font-medium transition-all">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+      </button>
+      <button onclick="switchSection('messages')" class="header-nav-btn px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-50 flex items-center gap-1.5 font-medium transition-all">
+        <i data-lucide="mail" class="w-4 h-4"></i> Messages
+      </button>
+      <button onclick="toggleNotifications()" class="relative header-nav-btn px-3 py-2 rounded-lg text-gray-500 hover:bg-gray-50 flex items-center gap-1.5 font-medium transition-all">
+        <i data-lucide="bell" class="w-4 h-4"></i> Notifications
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full">
+          <span class="ping absolute inset-0 rounded-full bg-red-400 opacity-75"></span>
+        </span>
+      </button>
+      <button onclick="handleLogout()" class="px-3 py-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center gap-1.5 font-medium transition-all text-sm">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+      </button>
+    </div>
+    <div class="flex items-center gap-3 pl-3 border-l border-gray-100">
+      <!-- Wallet badge -->
+      <div class="hidden sm:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 cursor-pointer" onclick="switchSection('payments')">
+        <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span class="text-xs font-extrabold text-emerald-700" id="header-balance">$24,850</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white text-xs font-bold flex items-center justify-center shadow-sm" id="user-avatar-header">MR</div>
+        <div class="hidden sm:block">
+          <p class="text-xs font-bold text-gray-800 leading-none" id="header-username">Michael Rodriguez</p>
+          <p class="text-[10px] text-gray-400 mt-0.5" id="header-role">Investor</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATIONS DROPDOWN -->
+  <div id="notifications-dropdown" class="hidden absolute right-4 top-16 w-80 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+      <h4 class="font-bold text-sm text-gray-900 flex items-center gap-1.5"><i data-lucide="bell" class="w-4 h-4 text-blue-600"></i> Notifications</h4>
+      <button class="text-xs text-blue-600 hover:underline font-semibold">Mark all read</button>
+    </div>
+    <div class="divide-y divide-gray-50">
+      <div class="p-4 hover:bg-gray-50 flex items-start gap-3 cursor-pointer">
+        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center shrink-0"><i data-lucide="message-square" class="w-4 h-4 text-blue-600"></i></div>
+        <div><p class="text-xs font-semibold text-gray-800">Sarah Johnson sent you a message</p><p class="text-[10px] text-gray-400 mt-0.5">5 minutes ago</p></div>
+        <span class="w-2 h-2 bg-blue-500 rounded-full shrink-0 mt-1.5"></span>
+      </div>
+      <div class="p-4 hover:bg-gray-50 flex items-start gap-3 cursor-pointer">
+        <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center shrink-0"><i data-lucide="calendar-check" class="w-4 h-4 text-emerald-600"></i></div>
+        <div><p class="text-xs font-semibold text-gray-800">Meeting confirmed: TechWave Round – June 12</p><p class="text-[10px] text-gray-400 mt-0.5">1 hour ago</p></div>
+        <span class="w-2 h-2 bg-blue-500 rounded-full shrink-0 mt-1.5"></span>
+      </div>
+      <div class="p-4 hover:bg-gray-50 flex items-start gap-3 cursor-pointer">
+        <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center shrink-0"><i data-lucide="dollar-sign" class="w-4 h-4 text-amber-600"></i></div>
+        <div><p class="text-xs font-semibold text-gray-800">Payment of $1.5M received from TechWave</p><p class="text-[10px] text-gray-400 mt-0.5">2 hours ago</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-56 bg-white border-r border-gray-100 flex flex-col justify-between shrink-0 py-4 px-3 transition-all duration-200">
+      <div class="space-y-5">
+        <div>
+          <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-[0.12em] px-3 mb-2">Main</p>
+          <nav class="space-y-0.5">
+            <button onclick="switchSection('discover')" id="side-discover" class="nav-item side-btn active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-blue-700 bg-blue-50">
+              <i data-lucide="search" class="w-4 h-4"></i> Find Startups
+            </button>
+            <button onclick="switchSection('profile')" id="side-profile" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="user-circle" class="w-4 h-4"></i> My Portfolio
+            </button>
+            <button onclick="switchSection('deals')" id="side-deals" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="handshake" class="w-4 h-4"></i> Deals
+            </button>
+            <button onclick="switchSection('messages')" id="side-messages" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Messages
+              <span class="ml-auto bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">1</span>
+            </button>
+            <button onclick="switchSection('calendar')" id="side-calendar" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="calendar" class="w-4 h-4"></i> Schedule
+            </button>
+            <button onclick="switchSection('videocall')" id="side-videocall" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="video" class="w-4 h-4"></i> Video Call
+            </button>
+            <button onclick="switchSection('chamber')" id="side-chamber" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="folder-lock" class="w-4 h-4"></i> Documents
+            </button>
+            <button onclick="switchSection('payments')" id="side-payments" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="credit-card" class="w-4 h-4"></i> Payments
+            </button>
+          </nav>
+        </div>
+        <div>
+          <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-[0.12em] px-3 mb-2">Account</p>
+          <nav class="space-y-0.5">
+            <button onclick="switchSection('settings')" id="side-settings" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="settings" class="w-4 h-4"></i> Settings
+            </button>
+            <button onclick="switchSection('help')" id="side-help" class="nav-item side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+              <i data-lucide="help-circle" class="w-4 h-4"></i> Help
+            </button>
+          </nav>
+        </div>
+      </div>
+      <div class="mx-1 p-3 bg-gray-50 rounded-2xl border border-gray-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white text-xs font-bold flex items-center justify-center" id="sidebar-avatar">MR</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-gray-800 truncate" id="sidebar-name">Michael Rodriguez</p>
+            <p class="text-[10px] text-gray-400" id="sidebar-role-label">Investor · SF, CA</p>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="mt-2.5 w-full text-[10px] font-semibold text-gray-500 hover:text-red-500 flex items-center justify-center gap-1 transition-colors py-1 rounded-lg hover:bg-red-50">
+          <i data-lucide="log-out" class="w-3 h-3"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 main-bg p-5 overflow-y-auto h-full" id="main-content">
+
+      <!-- ══════ DISCOVER STARTUPS ══════ -->
+      <section id="sec-discover" class="section-view space-y-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Discover Startups</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Find and connect with promising entrepreneurs</p>
+          </div>
+          <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-colors">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Filters
+          </button>
+        </div>
+        <!-- Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="stat-card stat-blue bg-white border border-gray-200 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Startups</p>
+            <p class="text-3xl font-extrabold text-gray-900 mt-1">4</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Active listings</p>
+          </div>
+          <div class="stat-card stat-purple bg-white border border-gray-200 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Connections</p>
+            <p class="text-3xl font-extrabold text-gray-900 mt-1">3</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Active network</p>
+          </div>
+          <div class="stat-card stat-green bg-white border border-gray-200 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Meetings</p>
+            <p class="text-3xl font-extrabold text-gray-900 mt-1" id="dash-meetings-count">2</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">This month</p>
+          </div>
+          <div class="stat-card stat-amber bg-white border border-gray-200 p-4 rounded-2xl shadow-sm cursor-pointer" onclick="switchSection('payments')">
+            <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Wallet</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1" id="dash-balance">$24,850</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Available</p>
+          </div>
+        </div>
+        <!-- Confirmed meetings on dashboard -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <h3 class="font-bold text-sm text-gray-900 flex items-center gap-1.5 mb-3">
+            <i data-lucide="calendar-check" class="w-4 h-4 text-blue-600"></i> Confirmed Meetings
+          </h3>
+          <div id="dashboard-confirmed-meetings" class="space-y-2"></div>
+        </div>
+        <!-- Search -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input type="text" placeholder="Search startups, industries, keywords..." class="w-full bg-white border border-gray-200 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-blue-400 shadow-sm placeholder-gray-400">
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1.5">
+            <span class="tag-fintech text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer">FinTech</span>
+            <span class="tag-cleantech text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer">CleanTech</span>
+            <span class="tag-healthtech text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer hidden sm:block">HealthTech</span>
+          </div>
+        </div>
+        <!-- Startup Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="startup-card bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-sm">SJ</div>
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-900">Sarah Johnson</h4>
+                <p class="text-xs text-gray-400">TechWave AI · San Francisco, CA</p>
+                <div class="flex gap-1.5 mt-1"><span class="tag-fintech text-[10px] font-bold px-2 py-0.5 rounded-full">FinTech</span><span class="text-[10px] bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded-full border border-gray-200">Founded 2021</span></div>
+              </div>
+              <div class="w-2 h-2 bg-emerald-500 rounded-full mt-1 shrink-0"></div>
+            </div>
+            <p class="text-xs text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-100 leading-relaxed"><span class="font-bold text-gray-700">Pitch:</span> AI-powered financial analytics platform helping SMBs make data-driven decisions.</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+              <div class="flex gap-4 text-xs"><div><p class="text-gray-400">Funding</p><p class="font-extrabold text-gray-900">$1.5M</p></div><div><p class="text-gray-400">Team</p><p class="font-extrabold text-gray-900">12</p></div></div>
+              <div class="flex gap-2">
+                <button onclick="switchSection('messages')" class="border border-gray-200 hover:bg-gray-50 text-gray-600 font-semibold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i> Msg</button>
+                <button onclick="switchSection('calendar')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Meet</button>
+              </div>
+            </div>
+          </div>
+          <div class="startup-card bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-11 h-11 bg-emerald-600 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-sm">DC</div>
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-900">David Chen</h4>
+                <p class="text-xs text-gray-400">GreenLife Solutions · Portland, OR</p>
+                <div class="flex gap-1.5 mt-1"><span class="tag-cleantech text-[10px] font-bold px-2 py-0.5 rounded-full">CleanTech</span><span class="text-[10px] bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded-full border border-gray-200">Founded 2020</span></div>
+              </div>
+            </div>
+            <p class="text-xs text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-100 leading-relaxed"><span class="font-bold text-gray-700">Pitch:</span> Biodegradable packaging alternatives for consumer goods and food industry.</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+              <div class="flex gap-4 text-xs"><div><p class="text-gray-400">Funding</p><p class="font-extrabold text-gray-900">$2M</p></div><div><p class="text-gray-400">Team</p><p class="font-extrabold text-gray-900">8</p></div></div>
+              <div class="flex gap-2">
+                <button onclick="switchSection('messages')" class="border border-gray-200 hover:bg-gray-50 text-gray-600 font-semibold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i> Msg</button>
+                <button onclick="switchSection('calendar')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Meet</button>
+              </div>
+            </div>
+          </div>
+          <div class="startup-card bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-11 h-11 bg-purple-600 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-sm">MP</div>
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-900">Maya Patel</h4>
+                <p class="text-xs text-gray-400">HealthPulse · Boston, MA</p>
+                <div class="flex gap-1.5 mt-1"><span class="tag-healthtech text-[10px] font-bold px-2 py-0.5 rounded-full">HealthTech</span><span class="text-[10px] bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded-full border border-gray-200">Founded 2022</span></div>
+              </div>
+            </div>
+            <p class="text-xs text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-100 leading-relaxed"><span class="font-bold text-gray-700">Pitch:</span> Mobile platform connecting patients with mental health professionals in real-time.</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+              <div class="flex gap-4 text-xs"><div><p class="text-gray-400">Funding</p><p class="font-extrabold text-gray-900">$800K</p></div><div><p class="text-gray-400">Team</p><p class="font-extrabold text-gray-900">5</p></div></div>
+              <div class="flex gap-2">
+                <button onclick="switchSection('messages')" class="border border-gray-200 hover:bg-gray-50 text-gray-600 font-semibold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i> Msg</button>
+                <button onclick="switchSection('calendar')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Meet</button>
+              </div>
+            </div>
+          </div>
+          <div class="startup-card bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-sm">JW</div>
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-900">James Wilson</h4>
+                <p class="text-xs text-gray-400">UrbanFarm · Chicago, IL</p>
+                <div class="flex gap-1.5 mt-1"><span class="tag-agtech text-[10px] font-bold px-2 py-0.5 rounded-full">AgTech</span><span class="text-[10px] bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded-full border border-gray-200">Founded 2019</span></div>
+              </div>
+            </div>
+            <p class="text-xs text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-100 leading-relaxed"><span class="font-bold text-gray-700">Pitch:</span> IoT-enabled vertical farming systems for urban environments and food deserts.</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+              <div class="flex gap-4 text-xs"><div><p class="text-gray-400">Funding</p><p class="font-extrabold text-gray-900">$3M</p></div><div><p class="text-gray-400">Team</p><p class="font-extrabold text-gray-900">14</p></div></div>
+              <div class="flex gap-2">
+                <button onclick="switchSection('messages')" class="border border-gray-200 hover:bg-gray-50 text-gray-600 font-semibold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i> Msg</button>
+                <button onclick="switchSection('calendar')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Meet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ MILESTONE 2: CALENDAR ══════ -->
+      <section id="sec-calendar" class="section-view space-y-5 hidden">
+        <div class="flex items-start justify-between">
+          <div><h1 class="text-2xl font-extrabold text-gray-900">Schedule & Meetings</h1><p class="text-sm text-gray-500 mt-0.5">Manage availability, meeting requests and confirmed sessions</p></div>
+          <button onclick="openMeetingModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Request Meeting
+          </button>
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Calendar -->
+          <div class="xl:col-span-2 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-gray-900" id="cal-month-label">June 2026</h3>
+              <div class="flex gap-1">
+                <button onclick="calNav(-1)" class="w-8 h-8 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-500"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <button onclick="calNav(1)"  class="w-8 h-8 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-500"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-2">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="cal-grid" class="grid grid-cols-7 gap-0.5"></div>
+          </div>
+          <!-- Right panel -->
+          <div class="space-y-4">
+            <!-- Meeting requests -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5"><i data-lucide="inbox" class="w-4 h-4 text-blue-600"></i> Meeting Requests</h4>
+              <div id="meeting-requests-list" class="space-y-2"></div>
+            </div>
+            <!-- Confirmed -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Confirmed Meetings</h4>
+              <div id="confirmed-meetings-list" class="space-y-2"></div>
+            </div>
+            <!-- Add slot -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-purple-600"></i> Add Availability</h4>
+              <div class="space-y-2">
+                <input type="date" id="slot-date" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400">
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="time" id="slot-from" value="09:00" class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400">
+                  <input type="time" id="slot-to" value="10:00" class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400">
+                </div>
+                <button onclick="addAvailabilitySlot()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs py-2.5 rounded-xl transition-colors">Add Slot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Meeting Request Modal -->
+      <div id="meeting-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+          <div class="flex items-center justify-between"><h3 class="font-extrabold text-gray-900">Request a Meeting</h3><button onclick="closeMeetingModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <div>
+            <label class="text-xs font-bold text-gray-500 block mb-1.5">Title</label>
+            <input type="text" id="m-title" placeholder="e.g. Seed Round Discussion" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-500 block mb-1.5">With (Founder)</label>
+            <select id="m-founder" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+              <option>Sarah Johnson — TechWave AI</option>
+              <option>David Chen — GreenLife Solutions</option>
+              <option>Maya Patel — HealthPulse</option>
+              <option>James Wilson — UrbanFarm</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-gray-500 block mb-1.5">Date</label><input type="date" id="m-date" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"></div>
+            <div><label class="text-xs font-bold text-gray-500 block mb-1.5">Time</label><input type="time" id="m-time" value="14:00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"></div>
+          </div>
+          <div class="flex gap-3 pt-1">
+            <button onclick="closeMeetingModal()" class="flex-1 border border-gray-200 text-gray-600 font-semibold text-sm py-2.5 rounded-xl hover:bg-gray-50">Cancel</button>
+            <button onclick="submitMeetingRequest()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-2.5 rounded-xl shadow-sm">Send Request</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ══════ MILESTONE 3: VIDEO CALL ══════ -->
+      <section id="sec-videocall" class="section-view space-y-5 hidden">
+        <div><h1 class="text-2xl font-extrabold text-gray-900">Video Call Studio</h1><p class="text-sm text-gray-500 mt-0.5">High-quality WebRTC-powered investor-founder calls</p></div>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Main video area -->
+          <div class="xl:col-span-2 space-y-4">
+            <div class="video-screen rounded-2xl overflow-hidden relative" style="aspect-ratio:16/9;">
+              <!-- Remote video placeholder -->
+              <div id="remote-video-area" class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center" id="pre-call-screen">
+                  <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border-2 border-blue-500/30">
+                    <i data-lucide="user" class="w-10 h-10 text-blue-400"></i>
+                  </div>
+                  <p class="text-white font-bold text-lg">Ready to Connect</p>
+                  <p class="text-gray-400 text-sm mt-1">Start a call with a founder</p>
+                </div>
+                <div class="hidden absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center" id="in-call-screen">
+                  <div class="text-center">
+                    <div class="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white text-3xl font-extrabold shadow-xl">SJ</div>
+                    <p class="text-white font-bold text-xl">Sarah Johnson</p>
+                    <p class="text-emerald-400 text-sm mt-1 font-semibold">● Connected</p>
+                    <p class="text-gray-500 text-xs mt-0.5" id="call-timer">00:00</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Screen share overlay -->
+              <div id="screen-share-overlay" class="hidden absolute inset-0 bg-slate-900 flex items-center justify-center">
+                <div class="text-center">
+                  <i data-lucide="monitor" class="w-16 h-16 text-blue-400 mx-auto mb-3"></i>
+                  <p class="text-white font-bold">Screen Sharing Active</p>
+                  <p class="text-gray-400 text-sm mt-1">Your screen is visible to the remote party</p>
+                </div>
+              </div>
+              <!-- Self video (PiP) -->
+              <div class="absolute bottom-4 right-4 w-28 h-20 bg-slate-700 rounded-xl border-2 border-slate-600 flex items-center justify-center overflow-hidden shadow-xl">
+                <div class="text-center">
+                  <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold mx-auto mb-1">MR</div>
+                  <p class="text-[9px] text-gray-400">You</p>
+                </div>
+              </div>
+              <!-- Muted indicator -->
+              <div id="muted-badge" class="hidden absolute top-4 left-4 bg-red-500/90 text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                <i data-lucide="mic-off" class="w-3 h-3"></i> Muted
+              </div>
+            </div>
+            <!-- Call controls -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center justify-center gap-3 flex-wrap">
+              <button onclick="toggleMic()" id="btn-mic" class="call-btn w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition-all" title="Toggle Mic">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+              </button>
+              <button onclick="toggleCam()" id="btn-cam" class="call-btn w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition-all" title="Toggle Camera">
+                <i data-lucide="video" class="w-5 h-5"></i>
+              </button>
+              <button onclick="startCall()" id="btn-start" class="call-btn px-6 h-12 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-emerald-200 transition-all">
+                <i data-lucide="phone" class="w-5 h-5"></i> Start Call
+              </button>
+              <button onclick="endCall()" id="btn-end" class="call-btn px-6 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white font-bold text-sm hidden items-center gap-2 shadow-lg shadow-red-200 call-pulse transition-all">
+                <i data-lucide="phone-off" class="w-5 h-5"></i> End Call
+              </button>
+              <button onclick="toggleScreenShare()" id="btn-screen" class="call-btn w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition-all" title="Screen Share">
+                <i data-lucide="monitor" class="w-5 h-5"></i>
+              </button>
+              <button onclick="switchSection('chat-in-call')" class="call-btn w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition-all" title="Chat" onclick="switchSection('messages')">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Right: participants + upcoming calls -->
+          <div class="space-y-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-blue-600"></i> Quick Call</h4>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-blue-600 rounded-full text-white text-xs font-bold flex items-center justify-center">SJ</div>
+                    <div><p class="text-xs font-bold text-gray-900">Sarah Johnson</p><p class="text-[10px] text-emerald-500 font-semibold">● Online</p></div>
+                  </div>
+                  <button onclick="quickCall('Sarah Johnson')" class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+                    <i data-lucide="phone" class="w-3 h-3"></i> Call
+                  </button>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-emerald-600 rounded-full text-white text-xs font-bold flex items-center justify-center">DC</div>
+                    <div><p class="text-xs font-bold text-gray-900">David Chen</p><p class="text-[10px] text-gray-400 font-semibold">● Away</p></div>
+                  </div>
+                  <button onclick="quickCall('David Chen')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+                    <i data-lucide="phone" class="w-3 h-3"></i> Call
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-4 h-4 text-purple-600"></i> Scheduled Calls</h4>
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 bg-blue-50 border border-blue-100 rounded-xl">
+                  <p class="font-bold text-blue-900">TechWave Round Valuation</p>
+                  <p class="text-blue-600 mt-0.5">Jun 12 · 2:00 PM PST</p>
+                  <button onclick="quickCall('Sarah Johnson')" class="mt-1.5 bg-blue-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-lg">Join</button>
+                </div>
+                <div class="p-2.5 bg-gray-50 border border-gray-100 rounded-xl">
+                  <p class="font-bold text-gray-800">GreenLife Arch Sync</p>
+                  <p class="text-gray-500 mt-0.5">Jun 18 · 3:00 PM PST</p>
+                </div>
+              </div>
+            </div>
+            <!-- Call quality indicators -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm" id="call-stats" style="display:none">
+              <h4 class="font-bold text-sm text-gray-900 mb-3">Call Quality</h4>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-gray-500">Latency</span><span class="font-bold text-emerald-600">42ms</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Video</span><span class="font-bold text-gray-800">1080p HD</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Audio</span><span class="font-bold text-emerald-600">Opus 48kHz</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Packet Loss</span><span class="font-bold text-emerald-600">0.1%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ MILESTONE 4: DOCUMENT CHAMBER ══════ -->
+      <section id="sec-chamber" class="section-view space-y-5 hidden">
+        <div class="flex items-start justify-between">
+          <div><h1 class="text-2xl font-extrabold text-gray-900">Document Chamber</h1><p class="text-sm text-gray-500 mt-0.5">Secure upload, preview, and e-sign your contracts</p></div>
+          <button onclick="document.getElementById('file-upload-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Doc
+          </button>
+          <input type="file" id="file-upload-input" class="hidden" accept=".pdf,.doc,.docx" onchange="handleDocUpload(this)">
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Document list -->
+          <div class="xl:col-span-1 space-y-3">
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3">Your Documents</h4>
+              <div id="doc-list" class="space-y-2"></div>
+              <!-- Drop zone -->
+              <div class="mt-3 border-2 border-dashed border-gray-200 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors" onclick="document.getElementById('file-upload-input').click()">
+                <i data-lucide="upload-cloud" class="w-6 h-6 text-gray-400 mx-auto mb-1"></i>
+                <p class="text-xs text-gray-500 font-medium">Drop files or click to upload</p>
+                <p class="text-[10px] text-gray-400">PDF, DOC up to 10MB</p>
+              </div>
+            </div>
+          </div>
+          <!-- Preview + E-Sign -->
+          <div class="xl:col-span-2 space-y-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="file-text" class="w-4 h-4 text-gray-500"></i>
+                  <span class="text-sm font-bold text-gray-800" id="doc-preview-name">Contract_Term_Sheet.pdf</span>
+                </div>
+                <span id="doc-state-badge" class="badge-review text-[10px] font-bold px-2.5 py-1 rounded-full">In Review</span>
+              </div>
+              <!-- Document preview area -->
+              <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 min-h-[200px] font-mono text-xs text-gray-500 space-y-3 overflow-y-auto max-h-64">
+                <p class="text-center font-extrabold text-gray-800 text-sm">NEXUS DEAL TERM SHEET</p>
+                <p class="text-center text-gray-400">Series A Investment Agreement</p>
+                <hr class="border-gray-200">
+                <p><strong class="text-gray-700">Investor:</strong> Michael Rodriguez (VCInnovate)</p>
+                <p><strong class="text-gray-700">Company:</strong> TechWave AI, Inc.</p>
+                <p><strong class="text-gray-700">Investment:</strong> $1,500,000 USD</p>
+                <p><strong class="text-gray-700">Equity:</strong> 15% post-money</p>
+                <p><strong class="text-gray-700">Valuation:</strong> $10,000,000 pre-money</p>
+                <p><strong class="text-gray-700">Use of Funds:</strong> Product development, sales team, marketing</p>
+                <hr class="border-gray-200">
+                <p class="text-gray-400">By signing below, both parties agree to the terms and conditions outlined in this term sheet and subsequent definitive agreements.</p>
+                <div id="signed-block-box" class="pt-3 border-t border-gray-200 hidden">
+                  <div class="flex items-center gap-1.5 text-emerald-600 text-[10px] font-bold mb-1">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Digitally Signed
+                  </div>
+                  <p id="signed-font-target" class="text-2xl text-blue-600" style="font-family:'Instrument Serif',serif; font-style:italic;"></p>
+                  <p class="text-[10px] text-gray-400 mt-0.5" id="signed-timestamp"></p>
+                </div>
+              </div>
+            </div>
+            <!-- Signature Pad -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+              <h4 class="font-bold text-sm text-gray-900 mb-3 flex items-center gap-1.5">
+                <i data-lucide="pen-line" class="w-4 h-4 text-blue-600"></i> Electronic Signature Pad
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Draw signature -->
+                <div>
+                  <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Draw Signature</p>
+                  <canvas id="sig-canvas" width="280" height="100" class="w-full border-2 border-dashed border-gray-300 rounded-xl bg-gray-50 hover:border-blue-400 transition-colors"></canvas>
+                  <div class="flex gap-2 mt-2">
+                    <button onclick="clearCanvas()" class="flex-1 text-xs font-semibold border border-gray-200 text-gray-600 py-1.5 rounded-lg hover:bg-gray-50">Clear</button>
+                  </div>
+                </div>
+                <!-- Type signature -->
+                <div>
+                  <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Type Signature</p>
+                  <input type="text" id="signer-input-field" oninput="handleSignaturePreview()" placeholder="Type your full legal name"
+                    class="w-full border border-gray-200 bg-gray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400 mb-3">
+                  <div id="sig-preview" class="h-12 bg-gray-50 border border-gray-200 rounded-xl flex items-center px-3 mb-3">
+                    <span id="sig-preview-text" class="text-2xl text-blue-600" style="font-family:'Instrument Serif',serif; font-style:italic; opacity:0.4;">Your signature</span>
+                  </div>
+                  <button onclick="confirmDigitalSignature()" id="esign-btn" disabled
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl disabled:bg-gray-100 disabled:text-gray-400 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Execute Signature
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ MILESTONE 5: PAYMENTS ══════ -->
+      <section id="sec-payments" class="section-view space-y-5 hidden">
+        <div><h1 class="text-2xl font-extrabold text-gray-900">Payments & Wallet</h1><p class="text-sm text-gray-500 mt-0.5">Manage deposits, withdrawals, and deal funding</p></div>
+        <!-- Wallet Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="pay-card rounded-2xl p-5 text-white shadow-lg shadow-blue-200 col-span-1 sm:col-span-2">
+            <div class="flex items-start justify-between mb-6">
+              <div>
+                <p class="text-blue-200 text-xs font-bold uppercase tracking-widest">Available Balance</p>
+                <p class="text-4xl font-extrabold mt-1" id="wallet-balance">$24,850.00</p>
+              </div>
+              <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            </div>
+            <div class="flex items-end justify-between">
+              <div><p class="text-blue-200 text-[10px]">Card Holder</p><p class="font-bold text-sm">Michael Rodriguez</p></div>
+              <div class="text-right"><p class="text-blue-200 text-[10px]">Account</p><p class="font-bold text-sm">**** 4291</p></div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Total Invested</p>
+              <p class="text-2xl font-extrabold text-gray-900 mt-1">$4.3M</p>
+              <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">↑ 12% this quarter</p>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+              <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Pending</p>
+              <p class="text-2xl font-extrabold text-amber-600 mt-1">$250K</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">2 transactions</p>
+            </div>
+          </div>
+        </div>
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-4 gap-3">
+          <button onclick="openPayModal('deposit')" class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 text-center transition-all group">
+            <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:bg-emerald-100 transition-colors"><i data-lucide="arrow-down-circle" class="w-5 h-5 text-emerald-600"></i></div>
+            <p class="text-xs font-bold text-gray-800">Deposit</p>
+          </button>
+          <button onclick="openPayModal('withdraw')" class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 text-center transition-all group">
+            <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:bg-red-100 transition-colors"><i data-lucide="arrow-up-circle" class="w-5 h-5 text-red-500"></i></div>
+            <p class="text-xs font-bold text-gray-800">Withdraw</p>
+          </button>
+          <button onclick="openPayModal('transfer')" class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 text-center transition-all group">
+            <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:bg-blue-100 transition-colors"><i data-lucide="send" class="w-5 h-5 text-blue-600"></i></div>
+            <p class="text-xs font-bold text-gray-800">Transfer</p>
+          </button>
+          <button onclick="openPayModal('fund')" class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 text-center transition-all group">
+            <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:bg-purple-100 transition-colors"><i data-lucide="rocket" class="w-5 h-5 text-purple-600"></i></div>
+            <p class="text-xs font-bold text-gray-800">Fund Deal</p>
+          </button>
+        </div>
+        <!-- Transaction History -->
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+            <h4 class="font-bold text-sm text-gray-900">Transaction History</h4>
+            <div class="flex gap-2">
+              <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-lg cursor-pointer">All</span>
+              <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg cursor-pointer">Sent</span>
+              <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-lg cursor-pointer">Received</span>
+            </div>
+          </div>
+          <div id="transaction-history" class="divide-y divide-gray-50"></div>
+        </div>
+      </section>
+
+      <!-- Payment Modal -->
+      <div id="pay-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-gray-900" id="pay-modal-title">Deposit Funds</h3>
+            <button onclick="closePayModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div id="pay-modal-body"></div>
+          <button onclick="processPayment()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm">Confirm</button>
+        </div>
+      </div>
+
+
+      <!-- ══════ MESSAGES ══════ -->
+      <section id="sec-messages" class="section-view hidden">
+        <div class="bg-white border border-gray-200 rounded-2xl flex overflow-hidden shadow-sm" style="height:520px">
+          <div class="w-60 border-r border-gray-100 flex flex-col shrink-0">
+            <div class="p-3 border-b border-gray-100 font-bold text-sm text-gray-900 flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4 text-gray-400"></i> Messages</div>
+            <div class="flex-1 overflow-y-auto divide-y divide-gray-50">
+              <button class="w-full text-left p-3 bg-blue-50 border-l-2 border-blue-600 flex items-center gap-3">
+                <div class="relative shrink-0"><div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center">SJ</div><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span></div>
+                <div class="min-w-0"><div class="flex justify-between"><p class="text-xs font-bold text-gray-900">Sarah Johnson</p><span class="text-[9px] text-gray-400">2d</span></div><p class="text-[10px] text-gray-400 truncate">Thursday works great...</p></div>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 flex flex-col">
+            <div class="bg-white p-3 border-b border-gray-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="relative"><div class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">SJ</div><span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white"></span></div>
+                <div><p class="text-xs font-bold text-gray-900">Sarah Johnson</p><p class="text-[10px] text-emerald-600 font-medium">Online</p></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="switchSection('videocall')" class="w-8 h-8 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-400 hover:text-blue-600 transition-colors"><i data-lucide="phone" class="w-4 h-4"></i></button>
+                <button onclick="switchSection('videocall')" class="w-8 h-8 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-400 hover:text-blue-600 transition-colors"><i data-lucide="video" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto space-y-3 text-xs bg-gray-50">
+              <div class="flex gap-2 items-end max-w-xs"><div class="w-6 h-6 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center shrink-0">SJ</div><div class="bubble-in p-3 rounded-2xl rounded-bl-sm"><p>Thanks for connecting. I'd love to discuss our AI platform and how it can revolutionize financial analytics for SMBs.</p><p class="text-[9px] text-gray-400 mt-1">3 years ago</p></div></div>
+              <div class="flex flex-row-reverse gap-2 items-end max-w-xs ml-auto"><div class="bubble-out p-3 rounded-2xl rounded-br-sm"><p>I'm interested in learning more about your tech stack and ML models. Available for a call this week?</p><p class="text-[9px] text-blue-300 mt-1">3 years ago</p></div></div>
+              <div class="flex gap-2 items-end max-w-xs"><div class="w-6 h-6 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center shrink-0">SJ</div><div class="bubble-in p-3 rounded-2xl rounded-bl-sm"><p>Absolutely! How does Thursday at 2pm PT work?</p><p class="text-[9px] text-gray-400 mt-1">3 years ago</p></div></div>
+              <div class="flex flex-row-reverse gap-2 items-end max-w-xs ml-auto"><div class="bubble-out p-3 rounded-2xl rounded-br-sm"><p>Thursday works great. I'll send a calendar invite!</p><p class="text-[9px] text-blue-300 mt-1">3 years ago</p></div></div>
+            </div>
+            <div class="p-3 bg-white border-t border-gray-100 flex gap-2">
+              <input type="text" placeholder="Type a message..." class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400 placeholder-gray-400">
+              <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ DEALS ══════ -->
+      <section id="sec-deals" class="section-view space-y-5 hidden">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-2xl font-extrabold text-gray-900">Investment Deals</h1><p class="text-sm text-gray-500 mt-0.5">Track and manage your investment pipeline</p></div>
+          <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Deal</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm text-center"><p class="text-2xl font-extrabold text-gray-900">$4.3M</p><p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">Total</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm text-center"><p class="text-2xl font-extrabold text-blue-600">8</p><p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">Active</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm text-center"><p class="text-2xl font-extrabold text-purple-600">12</p><p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">Portfolio</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm text-center"><p class="text-2xl font-extrabold text-emerald-600">2</p><p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">Closed</p></div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="p-4 border-b border-gray-100 flex items-center gap-3 flex-wrap">
+            <div class="relative flex-1 min-w-32"><i data-lucide="search" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input type="text" placeholder="Search deals..." class="bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs w-full focus:outline-none focus:border-blue-400"></div>
+            <div class="flex gap-1.5">
+              <span class="badge-diligence text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer">Due Diligence</span>
+              <span class="badge-term text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer">Term Sheet</span>
+              <span class="badge-negotiation text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer">Negotiation</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 border-b border-gray-100 text-[10px] font-extrabold text-gray-400 uppercase tracking-wider">
+                <tr><th class="px-4 py-3">Startup</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Equity</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3">Actions</th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50 text-xs">
+                <tr class="hover:bg-gray-50 transition-colors"><td class="px-4 py-3"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-blue-600 rounded-xl flex items-center justify-center text-white text-[10px] font-bold">TW</div><div><p class="font-bold text-gray-900">TechWave AI</p><p class="text-[10px] text-gray-400">FinTech</p></div></div></td><td class="px-4 py-3 font-bold text-gray-800">$1.5M</td><td class="px-4 py-3 text-gray-600">15%</td><td class="px-4 py-3"><span class="badge-diligence text-[10px] font-bold px-2.5 py-1 rounded-full">Due Diligence</span></td><td class="px-4 py-3 text-gray-500">Series A</td><td class="px-4 py-3"><div class="flex gap-2"><button onclick="switchSection('chamber')" class="text-blue-600 font-bold text-[10px] hover:underline">Sign Doc</button><button onclick="switchSection('payments')" class="text-emerald-600 font-bold text-[10px] hover:underline">Fund</button></div></td></tr>
+                <tr class="hover:bg-gray-50 transition-colors"><td class="px-4 py-3"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-emerald-600 rounded-xl flex items-center justify-center text-white text-[10px] font-bold">GL</div><div><p class="font-bold text-gray-900">GreenLife</p><p class="text-[10px] text-gray-400">CleanTech</p></div></div></td><td class="px-4 py-3 font-bold text-gray-800">$2M</td><td class="px-4 py-3 text-gray-600">20%</td><td class="px-4 py-3"><span class="badge-term text-[10px] font-bold px-2.5 py-1 rounded-full">Term Sheet</span></td><td class="px-4 py-3 text-gray-500">Seed</td><td class="px-4 py-3"><div class="flex gap-2"><button onclick="switchSection('chamber')" class="text-blue-600 font-bold text-[10px] hover:underline">Sign Doc</button><button onclick="switchSection('payments')" class="text-emerald-600 font-bold text-[10px] hover:underline">Fund</button></div></td></tr>
+                <tr class="hover:bg-gray-50 transition-colors"><td class="px-4 py-3"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-purple-600 rounded-xl flex items-center justify-center text-white text-[10px] font-bold">HP</div><div><p class="font-bold text-gray-900">HealthPulse</p><p class="text-[10px] text-gray-400">HealthTech</p></div></div></td><td class="px-4 py-3 font-bold text-gray-800">$800K</td><td class="px-4 py-3 text-gray-600">12%</td><td class="px-4 py-3"><span class="badge-negotiation text-[10px] font-bold px-2.5 py-1 rounded-full">Negotiation</span></td><td class="px-4 py-3 text-gray-500">Pre-seed</td><td class="px-4 py-3"><div class="flex gap-2"><button onclick="switchSection('chamber')" class="text-blue-600 font-bold text-[10px] hover:underline">Sign Doc</button><button onclick="switchSection('payments')" class="text-emerald-600 font-bold text-[10px] hover:underline">Fund</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ PROFILE ══════ -->
+      <section id="sec-profile" class="section-view space-y-5 hidden">
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-visible shadow-sm">
+          <div class="h-28 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 relative rounded-t-2xl">
+            <div class="absolute inset-0 opacity-20 rounded-t-2xl" style="background-image:radial-gradient(circle,white 1px,transparent 1px);background-size:16px 16px;"></div>
+            <!-- Avatar sits ON TOP of cover, half inside half outside -->
+            <div class="absolute -bottom-7 left-6">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white text-xl font-extrabold flex items-center justify-center border-4 border-white shadow-lg" id="profile-avatar-big">MR</div>
+            </div>
+          </div>
+          <div class="px-6 pb-5 pt-10">
+            <div class="flex items-start justify-between mb-3">
+              <div></div>
+              <button onclick="switchSection('settings')" class="border border-gray-200 font-semibold text-xs px-3 py-1.5 rounded-xl hover:bg-gray-50 flex items-center gap-1.5 text-gray-600"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit</button>
+            </div>
+            <h3 class="text-xl font-extrabold text-gray-900" id="profile-name">Michael Rodriguez</h3>
+            <p class="text-sm text-gray-500 flex items-center gap-1.5 mt-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> San Francisco, CA · <span class="tag-fintech text-[10px] font-bold px-2 py-0.5 rounded-full">Seed</span><span class="tag-fintech text-[10px] font-bold px-2 py-0.5 rounded-full ml-1">Series A</span></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="md:col-span-2 space-y-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm"><h4 class="font-bold text-sm mb-2 flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4 text-blue-600"></i> About</h4><p class="text-xs text-gray-600 leading-relaxed">Early-stage investor with focus on B2B SaaS and fintech. Previously founded and exited two startups.</p></div>
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+              <h4 class="font-bold text-sm mb-3 flex items-center gap-1.5"><i data-lucide="target" class="w-4 h-4 text-blue-600"></i> Investment Interests</h4>
+              <div class="flex gap-1.5 flex-wrap mb-3"><span class="tag-fintech font-bold text-[10px] px-2 py-0.5 rounded-full">FinTech</span><span class="tag-fintech font-bold text-[10px] px-2 py-0.5 rounded-full">SaaS</span><span class="tag-fintech font-bold text-[10px] px-2 py-0.5 rounded-full">AI/ML</span></div>
+              <ul class="space-y-1.5 text-xs text-gray-600"><li class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i> Strong founding team with domain expertise</li><li class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i> Clear market opportunity and product-market fit</li><li class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i> Scalable business model with strong unit economics</li></ul>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-2 text-xs">
+              <h4 class="font-bold text-sm flex items-center gap-1.5 mb-3"><i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i> Investment Stats</h4>
+              <div class="flex justify-between py-2 border-b border-gray-50"><span class="text-gray-400">Range</span><span class="font-bold">$250K–$1.5M</span></div>
+              <div class="flex justify-between py-2 border-b border-gray-50"><span class="text-gray-400">Companies</span><span class="font-bold">12</span></div>
+              <div class="flex justify-between py-2 border-b border-gray-50"><span class="text-gray-400">Timeline</span><span class="font-bold">3–5 years</span></div>
+              <div class="flex justify-between py-2"><span class="text-gray-400">Avg ROI</span><span class="font-extrabold text-emerald-600">3.2x</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center text-xs">
+              <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100"><p class="text-2xl font-extrabold text-emerald-600">4</p><p class="text-gray-500 mt-0.5">Exits</p></div>
+              <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100"><p class="text-2xl font-extrabold text-blue-600">3</p><p class="text-gray-500 mt-0.5">Active</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ══════ MILESTONE 6: SETTINGS + SECURITY ══════ -->
+      <section id="sec-settings" class="section-view space-y-5 hidden">
+        <div><h1 class="text-2xl font-extrabold text-gray-900">Settings</h1><p class="text-sm text-gray-500">Manage account, security, and preferences</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+          <div class="bg-white border border-gray-200 rounded-2xl p-3 shadow-sm h-fit">
+            <nav class="space-y-0.5">
+              <button class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-blue-700 bg-blue-50 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4"></i> Profile</button>
+              <button class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i> Security</button>
+              <button class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i> Notifications</button>
+              <button class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i> Billing</button>
+            </nav>
+          </div>
+          <div class="md:col-span-3 space-y-5">
+            <!-- Profile settings -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+              <h3 class="font-bold text-sm mb-4">Profile Settings</h3>
+              <div class="flex items-center gap-4 mb-5 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white text-xl font-extrabold flex items-center justify-center">MR</div>
+                <div><button class="text-xs font-bold text-blue-600 hover:underline">Change Photo</button><p class="text-[10px] text-gray-400 mt-0.5">JPG, GIF or PNG · Max 800K</p></div>
+              </div>
+              <div class="grid grid-cols-2 gap-4 text-xs">
+                <div><label class="font-bold text-gray-500 block mb-1.5">Full Name</label><input value="Michael Rodriguez" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"></div>
+                <div><label class="font-bold text-gray-500 block mb-1.5">Email</label><input value="michael@vcinnovate.com" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"></div>
+                <div><label class="font-bold text-gray-500 block mb-1.5">Role</label><select class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"><option>Investor</option><option>Entrepreneur</option></select></div>
+                <div><label class="font-bold text-gray-500 block mb-1.5">Location</label><input value="San Francisco, CA" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"></div>
+              </div>
+              <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
+                <button class="text-xs font-semibold px-4 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-600">Cancel</button>
+                <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm" onclick="showToast('Profile saved!','success')">Save Changes</button>
+              </div>
+            </div>
+            <!-- Password + Strength Meter -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+              <h3 class="font-bold text-sm mb-4 flex items-center gap-1.5"><i data-lucide="key" class="w-4 h-4 text-blue-600"></i> Change Password</h3>
+              <div class="space-y-3 text-xs">
+                <div><label class="font-bold text-gray-500 block mb-1.5">Current Password</label><input type="password" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"></div>
+                <div>
+                  <label class="font-bold text-gray-500 block mb-1.5">New Password</label>
+                  <div class="relative">
+                    <input type="password" id="new-pass-settings" oninput="checkPasswordStrength(this.value, 'settings')" placeholder="Min. 8 characters" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400">
+                  </div>
+                  <div id="strength-wrap-settings" class="mt-2">
+                    <div class="flex gap-1 mb-1">
+                      <div class="h-1 flex-1 rounded-full bg-gray-200 transition-colors duration-300" id="settings-sb1"></div>
+                      <div class="h-1 flex-1 rounded-full bg-gray-200 transition-colors duration-300" id="settings-sb2"></div>
+                      <div class="h-1 flex-1 rounded-full bg-gray-200 transition-colors duration-300" id="settings-sb3"></div>
+                      <div class="h-1 flex-1 rounded-full bg-gray-200 transition-colors duration-300" id="settings-sb4"></div>
+                    </div>
+                    <p id="settings-strength-label" class="text-[10px] text-gray-400 font-semibold"></p>
+                  </div>
+                </div>
+                <div><label class="font-bold text-gray-500 block mb-1.5">Confirm Password</label><input type="password" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400"></div>
+                <div class="flex justify-end"><button onclick="showToast('Password updated!','success')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm">Update Password</button></div>
+              </div>
+            </div>
+            <!-- 2FA -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+              <h3 class="font-bold text-sm mb-4 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Two-Factor Authentication</h3>
+              <div class="flex items-center justify-between p-4 bg-emerald-50 rounded-2xl border border-emerald-100 mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i></div>
+                  <div><p class="text-xs font-bold text-gray-800">2FA is Active</p><p class="text-[10px] text-emerald-600 font-semibold">● Verified & configured</p></div>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] px-2.5 py-1 rounded-lg">Enabled</span>
+              </div>
+              <!-- Role switcher -->
+              <div class="p-4 bg-blue-50 border border-blue-100 rounded-2xl">
+                <p class="text-xs font-bold text-gray-800 mb-2 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-blue-600"></i> Role-Based Dashboard</p>
+                <p class="text-[10px] text-gray-500 mb-3">Switch between Investor and Entrepreneur views</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="switchRole('investor')" class="py-2 text-xs font-bold rounded-xl bg-blue-600 text-white shadow-sm">Investor View</button>
+                  <button onclick="switchRole('entrepreneur')" class="py-2 text-xs font-bold rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Entrepreneur View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- HELP -->
+      <section id="sec-help" class="section-view space-y-5 hidden">
+        <div><h1 class="text-2xl font-extrabold text-gray-900">Help & Support</h1><p class="text-sm text-gray-500 mt-0.5">Find answers or get in touch</p></div>
+        <div class="relative"><i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i><input type="text" placeholder="Search help articles..." class="w-full bg-white border border-gray-200 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-blue-400 shadow-sm placeholder-gray-400"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm text-center hover:border-blue-300 transition-colors cursor-pointer"><div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-3"><i data-lucide="book-open" class="w-6 h-6 text-blue-600"></i></div><p class="font-bold text-gray-900 text-sm">Documentation</p><p class="text-xs text-gray-400 mt-1">Browse guides and tutorials</p><button class="mt-3 text-xs font-bold text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50">View Docs</button></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm text-center hover:border-blue-300 transition-colors cursor-pointer"><div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-3"><i data-lucide="message-circle" class="w-6 h-6 text-emerald-600"></i></div><p class="font-bold text-gray-900 text-sm">Live Chat</p><p class="text-xs text-gray-400 mt-1">Chat with support in real-time</p><button class="mt-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg shadow-sm">Start Chat</button></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm text-center hover:border-blue-300 transition-colors cursor-pointer"><div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-3"><i data-lucide="phone" class="w-6 h-6 text-purple-600"></i></div><p class="font-bold text-gray-900 text-sm">Contact Us</p><p class="text-xs text-gray-400 mt-1">Get help via email or phone</p><button class="mt-3 text-xs font-bold text-purple-600 border border-purple-200 px-3 py-1.5 rounded-lg hover:bg-purple-50">Contact Support</button></div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
+          <div class="px-5 py-4 border-b border-gray-100"><h3 class="font-bold text-gray-900 text-sm">Frequently Asked Questions</h3></div>
+          <div class="p-5"><p class="font-bold text-sm text-gray-900">How do I connect with investors?</p><p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Browse our investor directory and send connection requests. Once an investor accepts, you can start messaging them directly through our platform.</p></div>
+          <div class="p-5"><p class="font-bold text-sm text-gray-900">How do I schedule a meeting?</p><p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Go to the Schedule section, add your availability slots, then send a meeting request. The other party can accept or decline directly from their dashboard.</p></div>
+          <div class="p-5"><p class="font-bold text-sm text-gray-900">How do I share documents securely?</p><p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Upload documents to your Document Chamber and selectively share with connected investors. All documents are encrypted and access-controlled.</p></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-container"></div>
+
+<script>
+// ══════════════════════════════════
+// APP STATE
+// ══════════════════════════════════
+let currentRole = 'investor';
+let walletBalance = 24850;
+let callActive = false;
+let callInterval = null;
+let callSeconds = 0;
+let micOn = true;
+let camOn = true;
+let screenSharing = false;
+
+let meetings = [
+  { id: 1, title: "TechWave Round Valuation Alignment", founder: "Sarah Johnson", date: "2026-06-12", time: "14:00", stage: "Pending" },
+  { id: 2, title: "GreenLife Technical Architecture Sync",  founder: "David Chen",    date: "2026-06-18", time: "15:00", stage: "Confirmed" }
+];
+
+let availabilitySlots = [
+  { date: "2026-06-12", from: "14:00", to: "15:00" },
+  { date: "2026-06-15", from: "10:00", to: "11:00" }
+];
+
+let documents = [
+  { id: 1, name: "Contract_Term_Sheet.pdf", status: "In Review", size: "234 KB" },
+  { id: 2, name: "NDA_TechWave_2026.pdf",   status: "Signed",    size: "128 KB" },
+  { id: 3, name: "Due_Diligence_Report.pdf", status: "Draft",    size: "1.2 MB" }
+];
+
+let transactions = [
+  { id: 1, type: "received", label: "TechWave AI — Term Sheet Deposit",  amount: 1500000, from: "TechWave AI",      to: "Michael Rodriguez", status: "Completed", date: "Jun 05, 2026" },
+  { id: 2, type: "sent",     label: "GreenLife — Seed Investment",        amount: 200000,  from: "Michael Rodriguez", to: "GreenLife Solutions", status: "Completed", date: "May 28, 2026" },
+  { id: 3, type: "sent",     label: "HealthPulse — Pre-seed Tranche",     amount: 50000,   from: "Michael Rodriguez", to: "Maya Patel",          status: "Pending",   date: "May 20, 2026" },
+  { id: 4, type: "received", label: "Portfolio Dividend — PayStream",     amount: 8500,    from: "PayStream",         to: "Michael Rodriguez",   status: "Completed", date: "May 15, 2026" }
+];
+
+// Calendar state
+let calYear = 2026, calMonth = 5; // June 2026
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+function selectRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.className = 'role-btn py-2.5 text-sm font-medium rounded-lg text-gray-500 flex items-center justify-center gap-2');
+  const active = document.getElementById(`role-${role}`);
+  active.className = 'role-btn py-2.5 text-sm font-semibold rounded-lg bg-white border border-blue-200 text-blue-700 shadow-sm flex items-center justify-center gap-2';
+}
+
+function goToOTP() {
+  document.getElementById('step-credentials').classList.add('hidden');
+  document.getElementById('step-otp').classList.remove('hidden');
+  setTimeout(() => document.querySelectorAll('.otp-input')[0].focus(), 100);
+}
+
+function otpNav(el, idx) {
+  if (el.value.length === 1) {
+    const inputs = document.querySelectorAll('.otp-input');
+    if (idx < 5) inputs[idx + 1].focus();
+    else verifyOTP();
+  }
+}
+
+function otpBack(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    document.querySelectorAll('.otp-input')[idx - 1].focus();
+  }
+}
+
+function verifyOTP() {
+  const code = [...document.querySelectorAll('.otp-input')].map(i => i.value).join('');
+  if (code.length === 6) {
+    handleLogin(currentRole);
+  } else {
+    showToast('Enter all 6 digits', 'error');
+  }
+}
+
+function handleLogin(role) {
+  currentRole = role || currentRole;
+  document.getElementById('view-signin').classList.add('hidden');
+  document.getElementById('view-dashboard-layout').classList.remove('hidden');
+  applyRoleUI(currentRole);
+  renderAll();
+  lucide.createIcons();
+}
+
+function handleLogout() {
+  document.getElementById('view-dashboard-layout').classList.add('hidden');
+  document.getElementById('view-signin').classList.remove('hidden');
+  document.getElementById('step-credentials').classList.remove('hidden');
+  document.getElementById('step-otp').classList.add('hidden');
+  document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+  if (callActive) endCall();
+  setTimeout(() => lucide.createIcons(), 50);
+}
+
+function applyRoleUI(role) {
+  const isInvestor = role === 'investor';
+  document.getElementById('header-username').textContent = isInvestor ? 'Michael Rodriguez' : 'Sarah Johnson';
+  document.getElementById('header-role').textContent = isInvestor ? 'Investor' : 'Entrepreneur';
+  document.getElementById('user-avatar-header').textContent = isInvestor ? 'MR' : 'SJ';
+  document.getElementById('sidebar-avatar').textContent = isInvestor ? 'MR' : 'SJ';
+  document.getElementById('sidebar-name').textContent = isInvestor ? 'Michael Rodriguez' : 'Sarah Johnson';
+  document.getElementById('sidebar-role-label').textContent = isInvestor ? 'Investor · SF, CA' : 'Entrepreneur · SF, CA';
+}
+
+function switchRole(role) {
+  currentRole = role;
+  applyRoleUI(role);
+  showToast(`Switched to ${role === 'investor' ? 'Investor' : 'Entrepreneur'} view`, 'success');
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function switchSection(id) {
+  document.getElementById('notifications-dropdown').classList.add('hidden');
+  document.querySelectorAll('.section-view').forEach(v => v.classList.add('hidden'));
+  const el = document.getElementById(`sec-${id}`);
+  if (el) el.classList.remove('hidden');
+
+  document.querySelectorAll('.side-btn').forEach(b => {
+    b.classList.remove('active', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+    b.classList.add('text-gray-600', 'font-medium');
+  });
+  const sideBtn = document.getElementById(`side-${id}`);
+  if (sideBtn) {
+    sideBtn.classList.add('active', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+    sideBtn.classList.remove('text-gray-600', 'font-medium');
+  }
+
+  if (id === 'calendar') renderCalendar();
+  if (id === 'payments') renderTransactions();
+  if (id === 'chamber') renderDocList();
+
+  lucide.createIcons();
+}
+
+function toggleNotifications() {
+  document.getElementById('notifications-dropdown').classList.toggle('hidden');
+  lucide.createIcons();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ══════════════════════════════════
+// CALENDAR — MILESTONE 2
+// ══════════════════════════════════
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = `${MONTHS[calMonth]} ${calYear}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days = new Date(calYear, calMonth + 1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+
+  let cells = [];
+  for (let i = first - 1; i >= 0; i--) cells.push({ d: prevDays - i, cur: false });
+  for (let d = 1; d <= days; d++) cells.push({ d, cur: true });
+  while (cells.length % 7 !== 0) cells.push({ d: cells.length - first - days + 1, cur: false });
+
+  cells.forEach(cell => {
+    const div = document.createElement('div');
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(cell.d).padStart(2,'0')}`;
+    const hasSlot = availabilitySlots.some(s => s.date === dateStr);
+    const hasMeeting = meetings.some(m => m.date === dateStr && m.stage === 'Confirmed');
+    const isToday = cell.cur && today.getDate() === cell.d && today.getMonth() === calMonth && today.getFullYear() === calYear;
+
+    div.className = `cal-day p-1.5 rounded-xl border text-right ${cell.cur ? 'border-gray-100 bg-white' : 'border-transparent other-month'} ${isToday ? 'today border-blue-200' : ''} ${hasSlot ? 'has-slot' : ''}`;
+    div.innerHTML = `<span class="text-[11px] font-bold ${isToday ? 'text-blue-600' : cell.cur ? 'text-gray-700' : 'text-gray-400'} ${hasMeeting ? 'bg-blue-600 text-white rounded-full w-5 h-5 inline-flex items-center justify-center' : ''}">${cell.d}</span>
+      ${hasSlot ? `<div class="mt-0.5 text-[9px] bg-blue-100 text-blue-700 rounded px-1 font-bold truncate">Available</div>` : ''}
+      ${hasMeeting ? `<div class="mt-0.5 text-[9px] bg-emerald-100 text-emerald-700 rounded px-1 font-bold truncate">Meeting</div>` : ''}`;
+    if (cell.cur) div.onclick = () => showDayDetail(dateStr);
+    grid.appendChild(div);
+  });
+
+  renderMeetingLists();
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function showDayDetail(date) {
+  document.getElementById('slot-date').value = date;
+}
+
+function renderMeetingLists() {
+  const reqList = document.getElementById('meeting-requests-list');
+  const confList = document.getElementById('confirmed-meetings-list');
+  reqList.innerHTML = '';
+  confList.innerHTML = '';
+
+  meetings.forEach(m => {
+    const html = `
+      <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs">
+        <p class="font-bold text-gray-900 truncate">${m.title}</p>
+        <p class="text-gray-400 text-[10px]">${m.founder} · ${m.date} ${m.time || ''}</p>
+        ${m.stage === 'Pending' ? `
+        <div class="flex gap-1.5 mt-1.5">
+          <button onclick="updateMeeting(${m.id},'Confirmed')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] py-1 rounded-lg">Accept</button>
+          <button onclick="updateMeeting(${m.id},'Declined')" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium text-[10px] py-1 rounded-lg">Decline</button>
+        </div>` : `<span class="mt-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${m.stage === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${m.stage}</span>`}
+      </div>`;
+    if (m.stage === 'Pending') reqList.insertAdjacentHTML('beforeend', html);
+    else confList.insertAdjacentHTML('beforeend', html);
+  });
+
+  if (!reqList.innerHTML) reqList.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">No pending requests</p>';
+  if (!confList.innerHTML) confList.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">No confirmed meetings</p>';
+
+  // Update dashboard confirmed meetings
+  const dash = document.getElementById('dashboard-confirmed-meetings');
+  const confirmed = meetings.filter(m => m.stage === 'Confirmed');
+  if (dash) {
+    dash.innerHTML = confirmed.length ? confirmed.map(m => `
+      <div class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs">
+        <div><p class="font-bold text-gray-900">${m.title}</p><p class="text-gray-500 text-[10px]">${m.founder} · ${m.date}</p></div>
+        <button onclick="switchSection('videocall')" class="bg-blue-600 text-white font-bold text-[10px] px-2.5 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="video" class="w-3 h-3"></i> Join</button>
+      </div>`).join('') : '<p class="text-xs text-gray-400">No confirmed meetings yet</p>';
+    lucide.createIcons();
+  }
+  document.getElementById('dash-meetings-count').textContent = confirmed.length;
+}
+
+function updateMeeting(id, stage) {
+  meetings = meetings.map(m => m.id === id ? { ...m, stage } : m);
+  renderCalendar();
+  showToast(`Meeting ${stage.toLowerCase()}!`, stage === 'Confirmed' ? 'success' : 'error');
+}
+
+function addAvailabilitySlot() {
+  const date = document.getElementById('slot-date').value;
+  const from = document.getElementById('slot-from').value;
+  const to = document.getElementById('slot-to').value;
+  if (!date) { showToast('Please select a date', 'error'); return; }
+  availabilitySlots.push({ date, from, to });
+  renderCalendar();
+  showToast('Availability slot added!', 'success');
+}
+
+function openMeetingModal() {
+  const today = new Date();
+  document.getElementById('m-date').value = today.toISOString().split('T')[0];
+  document.getElementById('meeting-modal').classList.remove('hidden');
+}
+
+function closeMeetingModal() {
+  document.getElementById('meeting-modal').classList.add('hidden');
+}
+
+function submitMeetingRequest() {
+  const title = document.getElementById('m-title').value || 'New Meeting';
+  const founderRaw = document.getElementById('m-founder').value;
+  const founder = founderRaw.split(' — ')[0];
+  const date = document.getElementById('m-date').value;
+  const time = document.getElementById('m-time').value;
+  meetings.push({ id: Date.now(), title, founder, date, time, stage: 'Pending' });
+  closeMeetingModal();
+  renderCalendar();
+  showToast('Meeting request sent!', 'success');
+}
+
+// ══════════════════════════════════
+// VIDEO CALL — MILESTONE 3
+// ══════════════════════════════════
+function startCall() {
+  callActive = true;
+  callSeconds = 0;
+  document.getElementById('pre-call-screen').classList.add('hidden');
+  document.getElementById('in-call-screen').classList.remove('hidden');
+  document.getElementById('in-call-screen').style.display = 'flex';
+  document.getElementById('btn-start').classList.add('hidden');
+  document.getElementById('btn-end').classList.remove('hidden');
+  document.getElementById('btn-end').style.display = 'flex';
+  document.getElementById('call-stats').style.display = 'block';
+
+  callInterval = setInterval(() => {
+    callSeconds++;
+    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+    const s = String(callSeconds % 60).padStart(2, '0');
+    document.getElementById('call-timer').textContent = `${m}:${s}`;
+  }, 1000);
+  showToast('Call connected!', 'success');
+  lucide.createIcons();
+}
+
+function endCall() {
+  callActive = false;
+  clearInterval(callInterval);
+  document.getElementById('in-call-screen').classList.add('hidden');
+  document.getElementById('in-call-screen').style.display = 'none';
+  document.getElementById('pre-call-screen').classList.remove('hidden');
+  document.getElementById('btn-end').classList.add('hidden');
+  document.getElementById('btn-end').style.display = 'none';
+  document.getElementById('btn-start').classList.remove('hidden');
+  document.getElementById('call-stats').style.display = 'none';
+  if (screenSharing) toggleScreenShare();
+  showToast('Call ended', 'info');
+  lucide.createIcons();
+}
+
+function quickCall(name) {
+  showToast(`Calling ${name}...`, 'info');
+  setTimeout(() => { startCall(); }, 1000);
+}
+
+function toggleMic() {
+  micOn = !micOn;
+  const btn = document.getElementById('btn-mic');
+  const badge = document.getElementById('muted-badge');
+  if (micOn) {
+    btn.className = btn.className.replace('bg-red-100 text-red-600', 'bg-gray-100 text-gray-700');
+    btn.innerHTML = '<i data-lucide="mic" class="w-5 h-5"></i>';
+    badge.classList.add('hidden');
+  } else {
+    btn.className = btn.className.replace('bg-gray-100 text-gray-700', 'bg-red-100 text-red-600');
+    btn.innerHTML = '<i data-lucide="mic-off" class="w-5 h-5"></i>';
+    badge.classList.remove('hidden');
+  }
+  lucide.createIcons();
+}
+
+function toggleCam() {
+  camOn = !camOn;
+  const btn = document.getElementById('btn-cam');
+  if (camOn) {
+    btn.className = btn.className.replace('bg-red-100 text-red-600', 'bg-gray-100 text-gray-700');
+    btn.innerHTML = '<i data-lucide="video" class="w-5 h-5"></i>';
+  } else {
+    btn.className = btn.className.replace('bg-gray-100 text-gray-700', 'bg-red-100 text-red-600');
+    btn.innerHTML = '<i data-lucide="video-off" class="w-5 h-5"></i>';
+  }
+  lucide.createIcons();
+}
+
+function toggleScreenShare() {
+  screenSharing = !screenSharing;
+  const overlay = document.getElementById('screen-share-overlay');
+  const btn = document.getElementById('btn-screen');
+  if (screenSharing) {
+    overlay.classList.remove('hidden');
+    btn.className = btn.className.replace('bg-gray-100 text-gray-700', 'bg-blue-100 text-blue-600');
+    showToast('Screen sharing started', 'info');
+  } else {
+    overlay.classList.add('hidden');
+    btn.className = btn.className.replace('bg-blue-100 text-blue-600', 'bg-gray-100 text-gray-700');
+    showToast('Screen sharing stopped', 'info');
+  }
+}
+
+// ══════════════════════════════════
+// DOCUMENTS — MILESTONE 4
+// ══════════════════════════════════
+function renderDocList() {
+  const list = document.getElementById('doc-list');
+  list.innerHTML = documents.map(d => `
+    <div onclick="previewDoc(${d.id})" class="p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-colors">
+      <div class="flex items-start gap-2">
+        <i data-lucide="file-text" class="w-4 h-4 text-red-500 shrink-0 mt-0.5"></i>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-gray-800 truncate">${d.name}</p>
+          <p class="text-[10px] text-gray-400">${d.size}</p>
+        </div>
+        <span class="${d.status === 'Signed' ? 'badge-signed' : d.status === 'Draft' ? 'badge-draft' : 'badge-review'} text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0">${d.status}</span>
+      </div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function previewDoc(id) {
+  const doc = documents.find(d => d.id === id);
+  document.getElementById('doc-preview-name').textContent = doc.name;
+  const badge = document.getElementById('doc-state-badge');
+  badge.textContent = doc.status;
+  badge.className = `${doc.status === 'Signed' ? 'badge-signed' : doc.status === 'Draft' ? 'badge-draft' : 'badge-review'} text-[10px] font-bold px-2.5 py-1 rounded-full`;
+}
+
+function handleDocUpload(input) {
+  if (input.files[0]) {
+    const file = input.files[0];
+    documents.push({ id: Date.now(), name: file.name, status: 'Draft', size: (file.size / 1024).toFixed(0) + ' KB' });
+    renderDocList();
+    showToast(`${file.name} uploaded!`, 'success');
+  }
+}
+
+function handleSignaturePreview() {
+  const val = document.getElementById('signer-input-field').value;
+  document.getElementById('sig-preview-text').textContent = val || 'Your signature';
+  document.getElementById('sig-preview-text').style.opacity = val ? '1' : '0.4';
+  document.getElementById('esign-btn').disabled = val.trim().length === 0;
+}
+
+function confirmDigitalSignature() {
+  const val = document.getElementById('signer-input-field').value;
+  document.getElementById('doc-state-badge').textContent = 'Signed';
+  document.getElementById('doc-state-badge').className = 'badge-signed text-[10px] font-bold px-2.5 py-1 rounded-full';
+  document.getElementById('signed-block-box').classList.remove('hidden');
+  document.getElementById('signed-font-target').textContent = val;
+  document.getElementById('signed-timestamp').textContent = `Signed on ${new Date().toLocaleString()}`;
+  document.getElementById('signer-input-field').disabled = true;
+  document.getElementById('esign-btn').disabled = true;
+  document.getElementById('esign-btn').innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Document Signed';
+  // update doc status
+  documents[0].status = 'Signed';
+  renderDocList();
+  showToast('Document signed successfully!', 'success');
+  lucide.createIcons();
+}
+
+// Signature canvas
+let sigDrawing = false, sigCtx;
+function initCanvas() {
+  const canvas = document.getElementById('sig-canvas');
+  if (!canvas) return;
+  sigCtx = canvas.getContext('2d');
+  sigCtx.strokeStyle = '#2563eb';
+  sigCtx.lineWidth = 2.5;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+
+  canvas.addEventListener('mousedown', e => { sigDrawing = true; sigCtx.beginPath(); sigCtx.moveTo(e.offsetX, e.offsetY); });
+  canvas.addEventListener('mousemove', e => { if (!sigDrawing) return; sigCtx.lineTo(e.offsetX, e.offsetY); sigCtx.stroke(); });
+  canvas.addEventListener('mouseup', () => sigDrawing = false);
+  canvas.addEventListener('mouseleave', () => sigDrawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); sigDrawing = true; const r = canvas.getBoundingClientRect(); const t = e.touches[0]; sigCtx.beginPath(); sigCtx.moveTo(t.clientX-r.left, t.clientY-r.top); });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!sigDrawing) return; const r = canvas.getBoundingClientRect(); const t = e.touches[0]; sigCtx.lineTo(t.clientX-r.left, t.clientY-r.top); sigCtx.stroke(); });
+  canvas.addEventListener('touchend', () => sigDrawing = false);
+}
+
+function clearCanvas() {
+  if (sigCtx) sigCtx.clearRect(0, 0, 280, 100);
+}
+
+// ══════════════════════════════════
+// PAYMENTS — MILESTONE 5
+// ══════════════════════════════════
+let currentPayType = 'deposit';
+
+function renderTransactions() {
+  const container = document.getElementById('transaction-history');
+  container.innerHTML = transactions.map(tx => `
+    <div class="tx-row flex items-center gap-4 px-4 py-3 text-xs">
+      <div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${tx.type === 'received' ? 'bg-emerald-50' : 'bg-red-50'}">
+        <i data-lucide="${tx.type === 'received' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4 ${tx.type === 'received' ? 'text-emerald-600' : 'text-red-500'}"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-gray-900 truncate">${tx.label}</p>
+        <p class="text-[10px] text-gray-400">${tx.from} → ${tx.to} · ${tx.date}</p>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="font-extrabold ${tx.type === 'received' ? 'text-emerald-600' : 'text-red-500'}">${tx.type === 'received' ? '+' : '-'}$${tx.amount.toLocaleString()}</p>
+        <span class="text-[10px] ${tx.status === 'Completed' ? 'text-emerald-600' : 'text-amber-600'} font-semibold">${tx.status}</span>
+      </div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function openPayModal(type) {
+  currentPayType = type;
+  const titles = { deposit: 'Deposit Funds', withdraw: 'Withdraw Funds', transfer: 'Transfer', fund: 'Fund a Deal' };
+  document.getElementById('pay-modal-title').textContent = titles[type];
+  const bodies = {
+    deposit: `<div class="space-y-3 text-xs"><label class="font-bold text-gray-500 block mb-1">Amount (USD)</label><input type="number" id="pay-amount" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"><label class="font-bold text-gray-500 block mt-3 mb-1">From Account</label><select class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none"><option>Bank Account **** 4291</option><option>Credit Card **** 8812</option></select></div>`,
+    withdraw: `<div class="space-y-3 text-xs"><label class="font-bold text-gray-500 block mb-1">Amount (USD)</label><input type="number" id="pay-amount" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"><p class="text-gray-400">Available: $${walletBalance.toLocaleString()}</p></div>`,
+    transfer: `<div class="space-y-3 text-xs"><label class="font-bold text-gray-500 block mb-1">Recipient</label><select id="pay-recipient" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none"><option>Sarah Johnson — TechWave AI</option><option>David Chen — GreenLife</option><option>Maya Patel — HealthPulse</option></select><label class="font-bold text-gray-500 block mt-3 mb-1">Amount (USD)</label><input type="number" id="pay-amount" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none"></div>`,
+    fund: `<div class="space-y-3 text-xs"><label class="font-bold text-gray-500 block mb-1">Deal</label><select id="pay-deal" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none"><option>TechWave AI — $1.5M Series A</option><option>GreenLife — $2M Seed</option><option>HealthPulse — $800K Pre-seed</option></select><label class="font-bold text-gray-500 block mt-3 mb-1">Funding Amount (USD)</label><input type="number" id="pay-amount" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none"><p class="text-[10px] text-blue-600 mt-1 font-semibold">Funds will be transferred directly to the entrepreneur's wallet</p></div>`
+  };
+  document.getElementById('pay-modal-body').innerHTML = bodies[type];
+  document.getElementById('pay-modal').classList.remove('hidden');
+}
+
+function closePayModal() { document.getElementById('pay-modal').classList.add('hidden'); }
+
+function processPayment() {
+  const amountEl = document.getElementById('pay-amount');
+  const amount = parseFloat(amountEl?.value) || 5000;
+  const labels = { deposit: `Deposit`, withdraw: `Withdrawal`, transfer: `Transfer`, fund: `Deal Funding` };
+  if (currentPayType === 'deposit') walletBalance += amount;
+  if (currentPayType === 'withdraw') walletBalance -= amount;
+  if (currentPayType === 'transfer') walletBalance -= amount;
+  if (currentPayType === 'fund') walletBalance -= amount;
+  walletBalance = Math.max(0, walletBalance);
+  document.getElementById('wallet-balance').textContent = `$${walletBalance.toLocaleString()}.00`;
+  document.getElementById('dash-balance').textContent = `$${walletBalance.toLocaleString()}`;
+  document.getElementById('header-balance').textContent = `$${walletBalance.toLocaleString()}`;
+  transactions.unshift({ id: Date.now(), type: currentPayType === 'deposit' ? 'received' : 'sent', label: `${labels[currentPayType]} — $${amount.toLocaleString()}`, amount, from: currentPayType === 'deposit' ? 'Bank' : 'Michael Rodriguez', to: currentPayType === 'deposit' ? 'Michael Rodriguez' : 'Recipient', status: 'Completed', date: new Date().toLocaleDateString('en-US', {month:'short', day:'2-digit', year:'numeric'}) });
+  closePayModal();
+  renderTransactions();
+  showToast('Transaction successful!', 'success');
+}
+
+// ══════════════════════════════════
+// SECURITY — MILESTONE 6
+// ══════════════════════════════════
+function checkPasswordStrength(val, ctx) {
+  const prefix = ctx === 'settings' ? 'settings-' : '';
+  const wrap = document.getElementById(prefix ? 'strength-wrap-settings' : 'strength-wrap');
+  if (!wrap) return;
+  if (!ctx) wrap.classList.remove('hidden');
+
+  const bars = [1,2,3,4].map(i => document.getElementById(`${prefix}sb${i}`));
+  const label = document.getElementById(`${prefix}strength-label`);
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['bg-red-400','bg-orange-400','bg-yellow-400','bg-emerald-500'];
+  const labels = ['Weak','Fair','Good','Strong'];
+  bars.forEach((bar, i) => bar.className = `h-1 flex-1 rounded-full transition-colors duration-300 ${i < score ? colors[score-1] : 'bg-gray-200'}`);
+  if (label) label.textContent = val.length > 0 ? labels[score-1] || '' : '';
+}
+
+function togglePassVis(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.innerHTML = `<i data-lucide="${inp.type === 'password' ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>`;
+  lucide.createIcons();
+}
+
+// ══════════════════════════════════
+// TOAST
+// ══════════════════════════════════
+function showToast(msg, type = 'info') {
+  const colors = { success: 'bg-emerald-600', error: 'bg-red-500', info: 'bg-blue-600' };
+  const icons = { success: 'check-circle', error: 'x-circle', info: 'info' };
+  const id = 'toast-' + Date.now();
+  const html = `<div id="${id}" class="toast flex items-center gap-2.5 ${colors[type]} text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl">
+    <i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i> ${msg}
+  </div>`;
+  document.getElementById('toast-container').insertAdjacentHTML('beforeend', html);
+  lucide.createIcons();
+  setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 3000);
+}
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+function renderAll() {
+  renderMeetingLists();
+  renderDocList();
+  renderTransactions();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  initCanvas();
+  // Prefill today in date fields
+  const today = new Date().toISOString().split('T')[0];
+  const slotDate = document.getElementById('slot-date');
+  if (slotDate) slotDate.value = today;
+});
+</script>
+</body>
+</html>
